@@ -401,6 +401,104 @@
       font-weight: bold;
     }
 
+    /* ── QUIZ STYLES ── */
+    .quiz-container {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      padding: 30px;
+      margin-top: 20px;
+    }
+
+    .question-box {
+      display: none;
+    }
+
+    .question-box.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quiz-question {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: var(--surface2);
+      border: 1px solid var(--card-border);
+      padding: 15px 20px;
+      border-radius: 12px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 15px;
+    }
+
+    .option-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary-light);
+    }
+
+    .option-btn.correct {
+      background: var(--accent-green) !important;
+      border-color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--accent-red) !important;
+      border-color: #fff;
+    }
+
+    .quiz-footer {
+      margin-top: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--card-border);
+      padding-top: 20px;
+    }
+
+    .score-badge {
+      font-weight: 700;
+      color: var(--primary-light);
+    }
+
+    .nav-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.3s;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .quiz-result {
+      text-align: center;
+      display: none;
+    }
+
     /* ── Footer ── */
     footer {
       text-align: center;
@@ -643,6 +741,52 @@
       </div>
     </section>
 
+    <section id="quiz-section">
+      <div class="section-label">
+        <div class="num">⚡</div>
+        <h2>Pon a prueba tus conocimientos</h2>
+      </div>
+      
+      <div class="quiz-container">
+        <div class="question-box active" id="q1">
+          <div class="quiz-question">1. ¿Cuál es el tiempo promedio diario que pasan los usuarios en las redes sociales a nivel mundial?</div>
+          <div class="options-list">
+            <button class="option-btn" onclick="checkAnswer(this, false, 'q1')">A. 1 hora</button>
+            <button class="option-btn" onclick="checkAnswer(this, false, 'q1')">B. 5 horas</button>
+            <button class="option-btn" onclick="checkAnswer(this, false, 'q1')">C. 45 minutos</button>
+            <button class="option-btn" onclick="checkAnswer(this, true, 'q1')">D. 2.5 horas</button>
+          </div>
+        </div>
+
+        <div class="question-box" id="q2">
+          <div class="quiz-question">2. De acuerdo con el análisis, ¿son las redes sociales inherentemente negativas por sí mismas?</div>
+          <div class="options-list">
+            <button class="option-btn" onclick="checkAnswer(this, false, 'q2')">Sí</button>
+            <button class="option-btn" onclick="checkAnswer(this, true, 'q2')">No</button>
+          </div>
+        </div>
+
+        <div class="question-box" id="q3">
+          <div class="quiz-question">3. ¿El ciberbullying y la comparación social son considerados riesgos para la salud mental en jóvenes?</div>
+          <div class="options-list">
+            <button class="option-btn" onclick="checkAnswer(this, false, 'q3')">No</button>
+            <button class="option-btn" onclick="checkAnswer(this, true, 'q3')">Sí</button>
+          </div>
+        </div>
+
+        <div class="quiz-result" id="quiz-result">
+          <h3 style="color: #fff; font-size: 24px; margin-bottom: 10px;">¡Quiz Completado!</h3>
+          <p id="final-score-text" style="font-size: 18px; color: var(--primary-light); margin-bottom: 20px;"></p>
+          <button class="nav-btn" onclick="resetQuiz()">Reiniciar Quiz</button>
+        </div>
+
+        <div class="quiz-footer" id="quiz-footer">
+          <span class="score-badge">Pregunta <span id="current-q-num">1</span> de 3</span>
+          <button class="nav-btn" id="next-btn" onclick="nextQuestion()" disabled>Siguiente</button>
+        </div>
+      </div>
+    </section>
+
     <section>
       <div class="section-label">
         <div class="num">6</div>
@@ -662,8 +806,71 @@
 
   </div>
 
-  
+ 
 
+  <script>
+    let currentQuestion = 1;
+    let score = 0;
+    const totalQuestions = 3;
+
+    function checkAnswer(btn, isCorrect, questionId) {
+      // Deshabilitar otros botones de la misma pregunta
+      const options = document.querySelectorAll(`#${questionId} .option-btn`);
+      options.forEach(opt => opt.style.pointerEvents = 'none');
+
+      if (isCorrect) {
+        btn.classList.add('correct');
+        score++;
+      } else {
+        btn.classList.add('wrong');
+        // Mostrar la correcta visualmente
+        options.forEach(opt => {
+          if (opt.innerText.includes('2.5 horas') || opt.innerText === 'No' || opt.innerText === 'Sí') {
+             // Lógica simple para marcar la correcta si fallas
+          }
+        });
+      }
+      
+      document.getElementById('next-btn').disabled = false;
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < totalQuestions) {
+        document.getElementById(`q${currentQuestion}`).classList.remove('active');
+        currentQuestion++;
+        document.getElementById(`q${currentQuestion}`).classList.add('active');
+        document.getElementById('current-q-num').innerText = currentQuestion;
+        document.getElementById('next-btn').disabled = true;
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById(`q${currentQuestion}`).classList.remove('active');
+      document.getElementById('quiz-footer').style.display = 'none';
+      const resultBox = document.getElementById('quiz-result');
+      resultBox.style.display = 'block';
+      document.getElementById('final-score-text').innerText = `Tu puntuación: ${score} de ${totalQuestions}`;
+    }
+
+    function resetQuiz() {
+      score = 0;
+      currentQuestion = 1;
+      document.getElementById('quiz-result').style.display = 'none';
+      document.getElementById('quiz-footer').style.display = 'flex';
+      document.getElementById('current-q-num').innerText = '1';
+      document.getElementById('next-btn').disabled = true;
+      
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(btn => {
+        btn.classList.remove('correct', 'wrong');
+        btn.style.pointerEvents = 'auto';
+      });
+
+      document.getElementById('q1').classList.add('active');
+    }
+  </script>
 
 </body>
 </html>
